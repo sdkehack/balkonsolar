@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Balkonsolar-Rechner</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: #f0f2f5;
+  color: #1a1a1a;
+  font-size: 16px;
+  min-height: 100vh;
+}
+.app { max-width: 440px; margin: 0 auto; padding: 1rem 1rem 3rem; }
+
+/* Header */
+.header { text-align: center; padding: 1.5rem 0 1rem; margin-bottom: 1.25rem; }
+.header h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.3px; }
+.header p { font-size: 13px; color: #666; margin-top: 4px; }
+
+/* Cards */
+.card { background: #fff; border-radius: 14px; padding: 1rem 1.1rem; margin-bottom: 1rem; box-shadow: 0 1px 3px rgba(0,0,0,0.07); }
+.card-title { font-size: 11px; font-weight: 700; color: #999; text-transform: uppercase; letter-spacing: 0.7px; margin-bottom: 10px; }
+
+/* Inputs */
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.field label { font-size: 13px; color: #555; display: block; margin-bottom: 5px; }
+.field input[type=number] {
+  width: 100%; padding: 11px 12px; border: 1.5px solid #e0e0e0;
+  border-radius: 10px; font-size: 16px; background: #fff; color: #1a1a1a;
+  -webkit-appearance: none;
+}
+.field input[type=number]:focus { outline: none; border-color: #2563eb; }
+
+/* Location */
+.loc-grid { display: flex; justify-content: space-between; }
+.loc-item .lv { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.loc-item .ll { font-size: 11px; color: #999; margin-bottom: 2px; }
+
+/* Buttons */
+.btn {
+  width: 100%; padding: 14px; border-radius: 12px; font-size: 15px;
+  font-weight: 600; cursor: pointer; border: none; margin-top: 8px;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  -webkit-tap-highlight-color: transparent;
+  transition: opacity 0.15s;
+}
+.btn:active { opacity: 0.75; }
+.btn-blue  { background: #dbeafe; color: #1d4ed8; }
+.btn-green { background: #dcfce7; color: #15803d; }
+.btn-green.on { background: #f0fdf4; color: #166534; border: 1.5px solid #86efac; }
+.btn-gray  { background: #f3f4f6; color: #555; font-size: 13px; padding: 9px; }
+
+/* Angle display */
+.angle-box { text-align: center; padding: 1.1rem 0 0.6rem; }
+.angle-num { font-size: 64px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; color: #1a1a1a; }
+.angle-deg { font-size: 28px; color: #aaa; }
+.angle-lbl { font-size: 12px; color: #999; margin-top: 4px; }
+.sensor-live { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 8px; font-size: 13px; color: #15803d; font-weight: 500; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; animation: blink 1.2s ease-in-out infinite; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+
+/* Sliders */
+.slider-wrap { margin-top: 10px; }
+.slider-wrap label { font-size: 13px; color: #555; display: block; margin-bottom: 5px; }
+input[type=range] { width: 100%; accent-color: #2563eb; cursor: pointer; }
+.range-hints { display: flex; justify-content: space-between; font-size: 11px; color: #bbb; margin-top: 3px; }
+
+/* Azimuth */
+.az-row { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+.az-row label { font-size: 13px; color: #555; white-space: nowrap; }
+.az-badge { min-width: 42px; text-align: center; background: #f0f4ff; color: #2563eb; font-weight: 700; font-size: 15px; border-radius: 8px; padding: 5px 6px; }
+.az-hints { display: flex; justify-content: space-between; font-size: 11px; color: #bbb; margin-top: 3px; }
+
+/* Debug */
+.debug-box { background: #0f0f1a; color: #cdd6f4; font-family: 'Courier New', monospace; font-size: 12px; border-radius: 10px; padding: 10px 12px; margin-top: 8px; line-height: 2; display: none; }
+.dk { color: #89b4fa; } .dv { color: #a6e3a1; }
+
+/* Results */
+.result-main { text-align: center; padding: 0.75rem 0 1rem; border-bottom: 1px solid #f0f0f0; margin-bottom: 1rem; }
+.result-kwh { font-size: 52px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; color: #1a1a1a; }
+.result-unit { font-size: 16px; color: #888; margin-top: 3px; }
+.result-lbl { font-size: 12px; color: #bbb; margin-top: 2px; }
+.result-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ri { background: #f8f9fa; border-radius: 10px; padding: 10px 8px; text-align: center; border: 1px solid #efefef; }
+.rv { font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; color: #1a1a1a; }
+.rl { font-size: 11px; color: #999; margin-top: 3px; line-height: 1.3; }
+
+/* Warning */
+.warn { font-size: 12px; color: #92400e; background: #fef3c7; padding: 8px 10px; border-radius: 8px; margin-top: 7px; }
+
+/* Footer */
+.footer { text-align: center; font-size: 11px; color: #bbb; margin-top: 1.5rem; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="header">
+    <h1>☀️ Balkonsolar-Rechner</h1>
+    <p>Theoretischer Jahresertrag ohne Verschattung</p>
+  </div>
+
+  <!-- Module -->
+  <div class="card">
+    <div class="card-title">Modulkonfiguration</div>
+    <div class="row2">
+      <div class="field">
+        <label for="anzahl">Anzahl Module</label>
+        <input type="number" id="anzahl" value="2" min="1" max="10" step="1">
+      </div>
+      <div class="field">
+        <label for="leistung">Leistung / Modul (W)</label>
+        <input type="number" id="leistung" value="400" min="50" max="800" step="10">
+      </div>
+    </div>
+  </div>
+
+  <!-- Standort -->
+  <div class="card">
+    <div class="card-title">Standort</div>
+    <div class="loc-grid">
+      <div class="loc-item"><div class="ll">Breitengrad</div><div class="lv" id="lat-val">–</div></div>
+      <div class="loc-item"><div class="ll">Längengrad</div><div class="lv" id="lon-val">–</div></div>
+      <div class="loc-item"><div class="ll">Region</div><div class="lv" id="region-val">–</div></div>
+    </div>
+    <button class="btn btn-blue" id="loc-btn" onclick="getLocation()">📍 Standort per GPS ermitteln</button>
+    <div id="loc-warn" class="warn" style="display:none"></div>
+  </div>
+
+  <!-- Neigung -->
+  <div class="card">
+    <div class="card-title">Modulneigung</div>
+    <div class="angle-box">
+      <div><span class="angle-num" id="tilt-val">30</span><span class="angle-deg">°</span></div>
+      <div class="angle-lbl">Neigungswinkel zur Horizontalen</div>
+      <div id="sensor-live" class="sensor-live" style="display:none">
+        <div class="dot"></div><span id="sensor-txt">Sensor aktiv – Handy neigen</span>
+      </div>
+    </div>
+
+    <button class="btn btn-green" id="sensor-btn" onclick="startSensor()">📱 Neigungssensor aktivieren</button>
+    <button class="btn btn-gray" onclick="toggleDebug()">🔍 Sensor-Diagnose ein/aus</button>
+
+    <div class="debug-box" id="debug-box">
+      <div><span class="dk">Ereignisse:</span> <span class="dv" id="d-evts">0</span></div>
+      <div><span class="dk">beta (Kippen):</span> <span class="dv" id="d-beta">–</span></div>
+      <div><span class="dk">gamma (Drehen):</span> <span class="dv" id="d-gamma">–</span></div>
+      <div><span class="dk">Quelle:</span> <span class="dv" id="d-src">–</span></div>
+      <div><span class="dk">API verfügbar:</span> <span class="dv" id="d-api">–</span></div>
+    </div>
+
+    <div class="slider-wrap">
+      <label>Manuell / Feinabstimmung: <strong id="tilt-manual-val">30°</strong></label>
+      <input type="range" id="tilt-manual" min="0" max="90" value="30" step="1">
+      <div class="range-hints"><span>0° (flach)</span><span>45°</span><span>90° (senkrecht)</span></div>
+    </div>
+
+    <div class="az-row">
+      <label>Ausrichtung:</label>
+      <input type="range" id="azimuth" min="-90" max="90" value="0" step="5" style="flex:1">
+      <div class="az-badge" id="az-label">S</div>
+    </div>
+    <div class="az-hints"><span>W</span><span>SW</span><span>S (optimal)</span><span>SO</span><span>O</span></div>
+  </div>
+
+  <!-- Ergebnis -->
+  <div class="card">
+    <div class="card-title">Jährlicher Ertrag</div>
+    <div class="result-main">
+      <div class="result-kwh" id="ertrag-kwh">–</div>
+      <div class="result-unit">kWh / Jahr</div>
+      <div class="result-lbl">Elektrische Jahresarbeit (ohne Verschattung, Ø Sonnenjahr)</div>
+    </div>
+    <div class="result-grid">
+      <div class="ri"><div class="rv" id="r-pkw">–</div><div class="rl">Gesamtleistung kWp</div></div>
+      <div class="ri"><div class="rv" id="r-vls">–</div><div class="rl">Volllaststunden / Jahr</div></div>
+      <div class="ri"><div class="rv" id="r-monat">–</div><div class="rl">Ø kWh pro Monat</div></div>
+      <div class="ri"><div class="rv" id="r-spez">–</div><div class="rl">Spez. Ertrag kWh/kWp</div></div>
+    </div>
+  </div>
+
+  <div class="footer">Berechnung auf Basis interpolierter Globalstrahlungsdaten<br>nach Breitengrad (PVGIS-Referenzwerte)</div>
+</div>
+
+<script>
+/* ---- Datenbasis ---- */
+const IRR = {35:1650,40:1500,45:1350,47:1300,48:1270,50:1220,51:1190,52:1160,53:1130,54:1100,55:1060,57:1000,60:920,65:810};
+
+function getIrr(la) {
+  const a = Math.abs(la), keys = Object.keys(IRR).map(Number).sort((x,y)=>x-y);
+  if (a <= keys[0]) return IRR[keys[0]];
+  if (a >= keys[keys.length-1]) return IRR[keys[keys.length-1]];
+  for (let i=0; i<keys.length-1; i++) {
+    if (a>=keys[i] && a<=keys[i+1]) {
+      const t=(a-keys[i])/(keys[i+1]-keys[i]);
+      return Math.round(IRR[keys[i]]*(1-t)+IRR[keys[i+1]]*t);
+    }
+  }
+  return 1200;
+}
+function tiltF(t,la){ const o=Math.abs(la||50)*0.76+3.1,d=Math.abs(t-o); if(d<=5)return 1; if(d<=15)return 1-d*0.004; if(d<=30)return 0.94-(d-15)*0.007; return Math.max(0.6,0.84-(d-30)*0.006); }
+function azF(az){ const a=Math.abs(az); if(a<=15)return 1; if(a<=45)return 1-(a-15)*0.003; if(a<=90)return 0.91-(a-45)*0.005; return Math.max(0.65,0.685-(a-90)*0.003); }
+function region(la){ if(la>60)return"Skandinavien"; if(la>55)return"Norddeutschl."; if(la>50)return"Mitteldeutschl."; if(la>47)return"Süddeutschl."; if(la>44)return"Norditalien"; if(la>40)return"Mittelmeer"; return"Südeuropa"; }
+const AZL = {"-90":"W","-75":"WSW","-60":"SW","-45":"SSW","-30":"SSW","-15":"S","0":"S","15":"S","30":"SSO","45":"SSO","60":"SO","75":"OSO","90":"O"};
+function azLabel(v){ return AZL[Object.keys(AZL).reduce((a,b)=>Math.abs(b-v)<Math.abs(a-v)?b:a)]; }
+
+/* ---- State ---- */
+let lat=null, lon=null, tilt=30, azimuth=0, evtCount=0, sensorOn=false, debugVisible=false;
+
+/* ---- Berechnung ---- */
+function calc() {
+  const n=parseFloat(document.getElementById('anzahl').value)||2;
+  const p=parseFloat(document.getElementById('leistung').value)||400;
+  const la=lat||50;
+  const pkw=(n*p)/1000;
+  const vls=Math.round(getIrr(la)*tiltF(tilt,la)*azF(azimuth));
+  const e=Math.round(pkw*vls);
+  document.getElementById('ertrag-kwh').textContent=e.toLocaleString('de-DE');
+  document.getElementById('r-pkw').textContent=pkw.toFixed(2);
+  document.getElementById('r-vls').textContent=vls.toLocaleString('de-DE');
+  document.getElementById('r-monat').textContent=Math.round(e/12);
+  document.getElementById('r-spez').textContent=vls.toLocaleString('de-DE');
+}
+
+/* ---- Standort ---- */
+function getLocation() {
+  const btn=document.getElementById('loc-btn'), warn=document.getElementById('loc-warn');
+  btn.textContent='⏳ GPS wird abgefragt…'; btn.disabled=true; warn.style.display='none';
+  if (!navigator.geolocation) { showLocError('GPS nicht unterstützt.'); return; }
+  navigator.geolocation.getCurrentPosition(
+    pos => {
+      lat=pos.coords.latitude; lon=pos.coords.longitude;
+      document.getElementById('lat-val').textContent=lat.toFixed(3)+'°';
+      document.getElementById('lon-val').textContent=lon.toFixed(3)+'°';
+      document.getElementById('region-val').textContent=region(lat);
+      btn.textContent='📍 GPS aktualisieren'; btn.disabled=false;
+      calc();
+    },
+    err => {
+      const msg = err.code===1 ? 'GPS-Zugriff verweigert – bitte in Chrome-Einstellungen erlauben.' :
+                  err.code===3 ? 'GPS-Zeitüberschreitung – bitte erneut versuchen.' :
+                  'GPS nicht verfügbar.';
+      showLocError(msg);
+    },
+    { timeout:10000, maximumAge:60000, enableHighAccuracy:true }
+  );
+}
+function showLocError(msg) {
+  const warn=document.getElementById('loc-warn'), btn=document.getElementById('loc-btn');
+  warn.textContent=msg+' Standardwert: 50°N wird verwendet.';
+  warn.style.display='block';
+  btn.textContent='📍 Erneut versuchen'; btn.disabled=false;
+  if (!lat) { lat=50; lon=10; document.getElementById('lat-val').textContent='50.0° (Standard)'; document.getElementById('region-val').textContent='Mitteldeutschl.'; }
+  calc();
+}
+
+/* ---- Sensor ---- */
+function setTilt(v, src) {
+  tilt=Math.min(90,Math.max(0,Math.round(v)));
+  document.getElementById('tilt-val').textContent=tilt;
+  document.getElementById('tilt-manual').value=tilt;
+  document.getElementById('tilt-manual-val').textContent=tilt+'°';
+  document.getElementById('d-src').textContent=src;
+  calc();
+}
+
+function handleOrientation(e) {
+  evtCount++;
+  document.getElementById('d-evts').textContent=evtCount;
+  document.getElementById('d-beta').textContent=e.beta!==null?e.beta.toFixed(1)+'°':'null';
+  document.getElementById('d-gamma').textContent=e.gamma!==null?e.gamma.toFixed(1)+'°':'null';
+  if (e.beta===null) return;
+  let a=Math.abs(e.beta);
+  if (a>90) a=180-a;
+  setTilt(a,'deviceorientation');
+}
+
+function handleMotion(e) {
+  const acc=e.accelerationIncludingGravity;
+  if (!acc||acc.z===null) return;
+  evtCount++;
+  document.getElementById('d-evts').textContent=evtCount;
+  const x=acc.x||0,y=acc.y||0,z=acc.z||0;
+  const a=Math.round(Math.abs(Math.atan2(Math.sqrt(x*x+y*y),Math.abs(z))*180/Math.PI));
+  setTilt(Math.min(90,a),'devicemotion');
+}
+
+function enableSensor() {
+  sensorOn=true;
+  document.getElementById('d-api').textContent=
+    (typeof DeviceOrientationEvent!=='undefined'?'orientation ✓ ':'') +
+    (typeof DeviceMotionEvent!=='undefined'?'motion ✓':'');
+  window.addEventListener('deviceorientation', handleOrientation, true);
+  window.addEventListener('devicemotion', handleMotion, true);
+  document.getElementById('sensor-live').style.display='flex';
+  const btn=document.getElementById('sensor-btn');
+  btn.textContent='✅ Sensor aktiv'; btn.classList.add('on');
+  // Nach 3s prüfen ob Signal empfangen
+  setTimeout(()=>{
+    if (evtCount===0) {
+      document.getElementById('sensor-txt').textContent='⚠️ Kein Signal – Diagnose prüfen';
+      document.getElementById('debug-box').style.display='block';
+      debugVisible=true;
+    }
+  }, 3000);
+}
+
+function startSensor() {
+  if (typeof DeviceMotionEvent!=='undefined' && typeof DeviceMotionEvent.requestPermission==='function') {
+    DeviceMotionEvent.requestPermission()
+      .then(s=>{ if(s==='granted') enableSensor(); else alert('Sensorzugriff verweigert.'); })
+      .catch(()=>enableSensor());
+  } else {
+    enableSensor();
+  }
+}
+
+function toggleDebug() {
+  debugVisible=!debugVisible;
+  document.getElementById('debug-box').style.display=debugVisible?'block':'none';
+}
+
+/* ---- UI Events ---- */
+document.getElementById('tilt-manual').addEventListener('input', function(){
+  setTilt(parseInt(this.value),'manuell');
+});
+document.getElementById('azimuth').addEventListener('input', function(){
+  azimuth=parseInt(this.value);
+  document.getElementById('az-label').textContent=azLabel(azimuth);
+  calc();
+});
+document.getElementById('anzahl').addEventListener('input', calc);
+document.getElementById('leistung').addEventListener('input', calc);
+
+calc();
+</script>
+</body>
+</html>
